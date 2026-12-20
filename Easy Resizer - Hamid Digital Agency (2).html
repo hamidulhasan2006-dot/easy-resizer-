@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Resizer | Hamid Digital Agency</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Hind Siliguri for Bangla -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Cropper.js for easy cropping -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Cropper container styling */
+        .cropper-container {
+            max-width: 100%;
+            max-height: 450px;
+        }
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Custom Checkbox/Toggle */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2563eb;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-crop-simple text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-indigo-600 leading-none">Easy Resizer</h1>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5">by Hamid Digital Agency</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+                    <i class="fa-solid fa-shield-halved"></i> ১০০% নিরাপদ ও অফলাইন
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Toast Notification Box (Replaces alert) -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+                <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                <span id="toast-message">সফল হয়েছে!</span>
+            </div>
+        </div>
+
+        <!-- Upload Section (Shown initially) -->
+        <div id="upload-section" class="max-w-2xl mx-auto mt-6 sm:mt-12">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">যেকোনো ছবি রিসাইজ করুন মুহূর্তেই</h2>
+                <p class="text-slate-500 text-sm sm:text-base">পাসপোর্ট, স্ট্যাম্প, বা সোশ্যাল মিডিয়ার জন্য সহজেই সাইজ, ক্রপ, বর্ডার ও কোয়ালিটি ঠিক করুন।</p>
+            </div>
+
+            <div id="drop-zone" class="bg-white border-2 border-dashed border-blue-300 hover:border-blue-500 hover:bg-blue-50/40 rounded-3xl p-8 sm:p-14 text-center cursor-pointer transition-all shadow-sm group">
+                <input type="file" id="image-input" accept="image/*" class="hidden">
+                <div class="w-20 h-20 mx-auto mb-5 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1">ছবি আপলোড করতে এখানে ক্লিক করুন</h3>
+                <p class="text-sm text-slate-500 mb-6">অথবা আপনার ছবিটি ড্র্যাগ করে এখানে ছেড়ে দিন (JPG, PNG, WEBP)</p>
+                <button type="button" onclick="document.getElementById('image-input').click()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-200 transition-all">
+                    <i class="fa-solid fa-folder-open mr-2"></i> ছবি নির্বাচন করুন
+                </button>
+            </div>
+
+            <!-- Quick Features -->
+            <div class="grid grid-cols-3 gap-4 mt-8 text-center">
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <i class="fa-solid fa-id-card text-blue-600 text-xl mb-2"></i>
+                    <p class="text-xs font-semibold text-slate-700">পাসপোর্ট ও স্ট্যাম্প প্রিসেট</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <i class="fa-regular fa-square text-indigo-600 text-xl mb-2"></i>
+                    <p class="text-xs font-semibold text-slate-700">বর্ডার সাজেশন</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <i class="fa-solid fa-gauge-high text-emerald-600 text-xl mb-2"></i>
+                    <p class="text-xs font-semibold text-slate-700">সাইজ ও কোয়ালিটি কন্ট্রোল</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor Workspace (Hidden initially) -->
+        <div id="editor-section" class="hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <button id="change-image-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> নতুন ছবি নিন
+                </button>
+                <div id="original-info" class="text-xs font-medium text-slate-500 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+                    মূল ছবি: <span id="orig-dims" class="text-slate-800 font-bold">0 x 0</span> | <span id="orig-size" class="text-slate-800 font-bold">0 KB</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Preview & Crop Area -->
+                <div class="lg:col-span-7 flex flex-col gap-5">
+                    <!-- Cropper / Preview Card -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <span class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-image text-blue-600"></i> 
+                                <span id="canvas-title">ছবির প্রিভিউ</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button id="toggle-crop-btn" type="button" class="px-3 h-8 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1.5 transition-all">
+                                    <i class="fa-solid fa-crop"></i> <span id="toggle-crop-text">ক্রপ করুন</span>
+                                </button>
+                                <div id="crop-tools" class="hidden items-center gap-1.5">
+                                    <button id="rotate-left-btn" title="বামে ঘোরান" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs transition-all">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                    <button id="rotate-right-btn" title="ডানে ঘোরান" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs transition-all">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </button>
+                                    <button id="reset-crop-btn" title="রিসেট ক্রপ" class="px-2.5 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-all">
+                                        রিসেট
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Container for Cropper.js -->
+                        <div class="p-4 bg-slate-900/5 flex items-center justify-center min-h-[300px] sm:min-h-[400px] relative overflow-hidden">
+                            <img id="image-to-crop" src="" alt="Preview" class="max-w-full max-h-[420px] block rounded-lg shadow-sm">
+                        </div>
+                    </div>
+
+                    <!-- Output Result Card (Shown after clicking Resize) -->
+                    <div id="result-card" class="hidden bg-white rounded-3xl border-2 border-emerald-200 shadow-md overflow-hidden">
+                        <div class="px-5 py-3.5 border-b border-emerald-100 bg-emerald-50/70 flex items-center justify-between">
+                            <span class="text-sm font-bold text-emerald-800 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i> রিসাইজড আউটপুট প্রস্তুত!
+                            </span>
+                            <span id="final-stats" class="text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                                0 x 0 px • 0 KB
+                            </span>
+                        </div>
+                        <div class="p-6 flex flex-col items-center justify-center bg-slate-50 gap-5">
+                            <div class="p-2 bg-white rounded-xl shadow-sm border border-slate-200 max-w-full">
+                                <img id="result-preview" src="" alt="Resized Result" class="max-h-[300px] max-w-full rounded-lg mx-auto block">
+                            </div>
+                            
+                            <!-- Download Button Bar -->
+                            <div class="w-full flex flex-col sm:flex-row items-center gap-3">
+                                <a id="download-link" download="easy-resizer-hamid.jpg" class="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-download text-lg"></i> ছবি ডাউনলোড করুন
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Controls Panel -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-6">
+                        
+                        <!-- 1. Preset Size Suggestions -->
+                        <div>
+                            <label class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> সাইজ সাজেশন (অটো-সিলেক্ট)
+                            </label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="300" data-h="300">
+                                    <div class="text-xs font-bold text-slate-800">BD Job Photo</div>
+                                    <div class="text-[10px] text-slate-500">300 × 300 px</div>
+                                </button>
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="300" data-h="80">
+                                    <div class="text-xs font-bold text-slate-800">Signature (স্বাক্ষর)</div>
+                                    <div class="text-[10px] text-slate-500">300 × 80 px</div>
+                                </button>
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="413" data-h="531">
+                                    <div class="text-xs font-bold text-slate-800">পাসপোর্ট (Passport)</div>
+                                    <div class="text-[10px] text-slate-500">35×45 mm (413×531)</div>
+                                </button>
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="236" data-h="295">
+                                    <div class="text-xs font-bold text-slate-800">স্ট্যাম্প (Stamp)</div>
+                                    <div class="text-[10px] text-slate-500">20×25 mm (236×295)</div>
+                                </button>
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="1080" data-h="1080">
+                                    <div class="text-xs font-bold text-slate-800">Instagram Post</div>
+                                    <div class="text-[10px] text-slate-500">1080 × 1080 px</div>
+                                </button>
+                                <button type="button" class="preset-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all" data-w="1200" data-h="630">
+                                    <div class="text-xs font-bold text-slate-800">Facebook Post</div>
+                                    <div class="text-[10px] text-slate-500">1200 × 630 px</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <!-- 2. Custom Dimensions -->
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <label class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-up-right-and-down-left-from-center text-indigo-600"></i> কাস্টম সাইজ (Width × Height)
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+                                    <input type="checkbox" id="lock-aspect" checked class="rounded text-blue-600 focus:ring-blue-500">
+                                    অনুপাত লক
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <span class="block text-[11px] font-semibold text-slate-500 mb-1">প্রস্থ (Width - px)</span>
+                                    <input type="number" id="input-width" min="10" max="5000" value="300" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-bold text-slate-800">
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-semibold text-slate-500 mb-1">উচ্চতা (Height - px)</span>
+                                    <input type="number" id="input-height" min="10" max="5000" value="300" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-bold text-slate-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <!-- 3. Border Suggestions -->
+                        <div>
+                            <label class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <i class="fa-regular fa-square text-amber-600"></i> বর্ডার সাজেশন (ঐচ্ছিক)
+                            </label>
+                            <div class="grid grid-cols-4 gap-2 mb-3">
+                                <button type="button" class="border-btn active-border px-2 py-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs font-bold text-blue-700 transition-all" data-width="0" data-color="#000000">
+                                    নেই
+                                </button>
+                                <button type="button" class="border-btn px-2 py-2 rounded-xl border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-700 transition-all" data-width="6" data-color="#000000">
+                                    কালো ফ্রেম
+                                </button>
+                                <button type="button" class="border-btn px-2 py-2 rounded-xl border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-700 transition-all" data-width="10" data-color="#ffffff">
+                                    সাদা ফ্রেম
+                                </button>
+                                <button type="button" class="border-btn px-2 py-2 rounded-xl border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-700 transition-all" data-width="8" data-color="#2563eb">
+                                    নীল ফ্রেম
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div class="flex-1">
+                                    <span class="block text-[11px] font-semibold text-slate-500">পুরুত্ব (px)</span>
+                                    <input type="range" id="border-width" min="0" max="40" value="0" class="w-full accent-blue-600">
+                                </div>
+                                <span id="border-width-val" class="text-xs font-bold text-slate-700 w-8 text-center">0</span>
+                                <input type="color" id="border-color" value="#000000" class="w-9 h-9 rounded-lg border-0 cursor-pointer bg-transparent">
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <!-- 4. Quality & Target File Size -->
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <span class="block text-[11px] font-semibold text-slate-500 mb-1">ফরম্যাট</span>
+                                    <select id="output-format" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-blue-500 outline-none text-sm font-semibold text-slate-800">
+                                        <option value="image/jpeg">JPG / JPEG</option>
+                                        <option value="image/png">PNG</option>
+                                        <option value="image/webp">WEBP</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-semibold text-slate-500 mb-1">টার্গেট সাইজ (KB)</span>
+                                    <input type="number" id="target-kb" placeholder="যেমন: 100 (ঐচ্ছিক)" min="5" max="10000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800">
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-600">কোয়ালিটি (Quality)</span>
+                                    <span id="quality-val" class="text-blue-600 font-bold">90%</span>
+                                </div>
+                                <input type="range" id="input-quality" min="10" max="100" value="90" class="w-full accent-blue-600">
+                            </div>
+                        </div>
+
+                        <!-- Resize Action Button -->
+                        <button id="resize-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-base shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 mt-2">
+                            <i class="fa-solid fa-bolt"></i> রিসাইজ করুন (Resize Now)
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <p class="text-sm font-semibold text-slate-700">
+                &copy; 2026 <span class="text-blue-600">Easy Resizer</span>. সর্বস্বত্ব সংরক্ষিত।
+            </p>
+            <p class="text-xs font-medium text-slate-500">
+                স্বত্বাধিকারী: <span class="font-bold text-slate-800">Hamid Digital Agency</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        let cropper = null;
+        let originalFile = null;
+        let currentAspect = null;
+        let isCropActive = false;
+
+        // DOM Elements
+        const uploadSection = document.getElementById('upload-section');
+        const editorSection = document.getElementById('editor-section');
+        const dropZone = document.getElementById('drop-zone');
+        const imageInput = document.getElementById('image-input');
+        const imageToCrop = document.getElementById('image-to-crop');
+        
+        const canvasTitle = document.getElementById('canvas-title');
+        const toggleCropBtn = document.getElementById('toggle-crop-btn');
+        const toggleCropText = document.getElementById('toggle-crop-text');
+        const cropTools = document.getElementById('crop-tools');
+        
+        const origDims = document.getElementById('orig-dims');
+        const origSize = document.getElementById('orig-size');
+        
+        const inputWidth = document.getElementById('input-width');
+        const inputHeight = document.getElementById('input-height');
+        const lockAspect = document.getElementById('lock-aspect');
+        const inputQuality = document.getElementById('input-quality');
+        const qualityVal = document.getElementById('quality-val');
+        const outputFormat = document.getElementById('output-format');
+        const targetKb = document.getElementById('target-kb');
+        
+        const borderWidth = document.getElementById('border-width');
+        const borderWidthVal = document.getElementById('border-width-val');
+        const borderColor = document.getElementById('border-color');
+        
+        const resizeBtn = document.getElementById('resize-btn');
+        const resultCard = document.getElementById('result-card');
+        const resultPreview = document.getElementById('result-preview');
+        const finalStats = document.getElementById('final-stats');
+        const downloadLink = document.getElementById('download-link');
+
+        // Toast Notification Function (No alert!)
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.textContent = message;
+            toastIcon.className = isError 
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base' 
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Format Bytes to KB/MB
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else return (bytes / 1048576).toFixed(2) + ' MB';
+        }
+
+        // File Input & Drag-Drop Event Listeners
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        dropZone.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                imageInput.click();
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-blue-600', 'bg-blue-50/70');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-blue-600', 'bg-blue-50/70');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-600', 'bg-blue-50/70');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Handle File Upload
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('অনুগ্রহ করে একটি সঠিক ছবি (JPG, PNG, WEBP) সিলেক্ট করুন!', true);
+                return;
+            }
+            originalFile = file;
+            origSize.textContent = formatBytes(file.size);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imageToCrop.src = e.target.result;
+                
+                // Get natural dimensions
+                const img = new Image();
+                img.onload = function() {
+                    origDims.textContent = `${img.width} × ${img.height} px`;
+                    inputWidth.value = img.width;
+                    inputHeight.value = img.height;
+                    currentAspect = img.width / img.height;
+                };
+                img.src = e.target.result;
+
+                // Switch view
+                uploadSection.classList.add('hidden');
+                editorSection.classList.remove('hidden');
+                resultCard.classList.add('hidden');
+
+                // Reset cropper state (do not auto-show crop box on upload)
+                disableCropMode();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Enable Crop Mode
+        function enableCropMode(aspectRatio = NaN) {
+            if (!imageToCrop.src) return;
+            if (!cropper) {
+                cropper = new Cropper(imageToCrop, {
+                    viewMode: 1,
+                    autoCropArea: 1,
+                    responsive: true,
+                    background: true,
+                    checkOrientation: true,
+                    aspectRatio: aspectRatio
+                });
+            } else {
+                cropper.setAspectRatio(aspectRatio);
+            }
+            isCropActive = true;
+            canvasTitle.textContent = 'ছবি এডিট ও ক্রপ করুন';
+            toggleCropText.textContent = 'ক্রপ বন্ধ করুন';
+            toggleCropBtn.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+            toggleCropBtn.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+            cropTools.classList.remove('hidden');
+            cropTools.classList.add('flex');
+        }
+
+        // Disable Crop Mode (Show original uncropped image)
+        function disableCropMode() {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            isCropActive = false;
+            canvasTitle.textContent = 'ছবির প্রিভিউ';
+            toggleCropText.textContent = 'ক্রপ করুন';
+            toggleCropBtn.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-700');
+            toggleCropBtn.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-700');
+            cropTools.classList.add('hidden');
+            cropTools.classList.remove('flex');
+        }
+
+        // Toggle Crop Button Click
+        toggleCropBtn.addEventListener('click', () => {
+            if (isCropActive) {
+                disableCropMode();
+            } else {
+                enableCropMode(NaN);
+            }
+        });
+
+        // Rotate & Reset Crop Buttons
+        document.getElementById('rotate-left-btn').addEventListener('click', () => {
+            if (cropper) cropper.rotate(-90);
+        });
+
+        document.getElementById('rotate-right-btn').addEventListener('click', () => {
+            if (cropper) cropper.rotate(90);
+        });
+
+        document.getElementById('reset-crop-btn').addEventListener('click', () => {
+            if (cropper) cropper.reset();
+        });
+
+        // Change Image Button
+        document.getElementById('change-image-btn').addEventListener('click', () => {
+            editorSection.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
+            imageInput.value = '';
+            disableCropMode();
+        });
+
+        // Aspect Ratio Sync
+        inputWidth.addEventListener('input', () => {
+            if (lockAspect.checked && currentAspect && inputWidth.value) {
+                inputHeight.value = Math.round(inputWidth.value / currentAspect);
+            }
+        });
+
+        inputHeight.addEventListener('input', () => {
+            if (lockAspect.checked && currentAspect && inputHeight.value) {
+                inputWidth.value = Math.round(inputHeight.value * currentAspect);
+            }
+        });
+
+        // Preset Buttons Click
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Visual active state
+                document.querySelectorAll('.preset-btn').forEach(b => {
+                    b.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-100');
+                    b.classList.add('border-slate-200');
+                });
+                btn.classList.add('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-100');
+                btn.classList.remove('border-slate-200');
+
+                const w = parseInt(btn.dataset.w);
+                const h = parseInt(btn.dataset.h);
+                inputWidth.value = w;
+                inputHeight.value = h;
+                currentAspect = w / h;
+
+                // Auto-activate crop mode with preset aspect ratio
+                enableCropMode(currentAspect);
+                showToast(`প্রিসেট ও অটো-ক্রপ চালু হয়েছে: ${w} × ${h} px`);
+            });
+        });
+
+        // Border Suggestion Buttons
+        document.querySelectorAll('.border-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.border-btn').forEach(b => {
+                    b.classList.remove('border-2', 'border-blue-600', 'bg-blue-50', 'text-blue-700');
+                    b.classList.add('border', 'border-slate-200', 'text-slate-700');
+                });
+                btn.classList.add('border-2', 'border-blue-600', 'bg-blue-50', 'text-blue-700');
+                btn.classList.remove('border', 'border-slate-200', 'text-slate-700');
+
+                const bw = btn.dataset.width;
+                const bc = btn.dataset.color;
+                borderWidth.value = bw;
+                borderWidthVal.textContent = bw;
+                borderColor.value = bc;
+            });
+        });
+
+        borderWidth.addEventListener('input', () => {
+            borderWidthVal.textContent = borderWidth.value;
+        });
+
+        inputQuality.addEventListener('input', () => {
+            qualityVal.textContent = inputQuality.value + '%';
+        });
+
+        // Helper: Canvas to Blob with Quality
+        function canvasToBlob(canvas, format, quality) {
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => resolve(blob), format, quality);
+            });
+        }
+
+        // Main Resize Execution
+        resizeBtn.addEventListener('click', async () => {
+            if (!imageToCrop.src) return;
+
+            const w = parseInt(inputWidth.value) || 300;
+            const h = parseInt(inputHeight.value) || 300;
+            const bw = parseInt(borderWidth.value) || 0;
+            const bc = borderColor.value || '#000000';
+            const format = outputFormat.value;
+            let quality = parseInt(inputQuality.value) / 100;
+            const desiredKB = parseInt(targetKb.value);
+
+            // Show loading state
+            const origBtnHtml = resizeBtn.innerHTML;
+            resizeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> প্রসেস হচ্ছে...';
+            resizeBtn.disabled = true;
+
+            try {
+                // 1. Get cropped canvas from Cropper if active, otherwise use full image
+                const innerW = Math.max(10, w - (bw * 2));
+                const innerH = Math.max(10, h - (bw * 2));
+
+                let sourceCanvas;
+                if (cropper && isCropActive) {
+                    sourceCanvas = cropper.getCroppedCanvas({
+                        width: innerW,
+                        height: innerH,
+                        imageSmoothingEnabled: true,
+                        imageSmoothingQuality: 'high'
+                    });
+                } else {
+                    sourceCanvas = document.createElement('canvas');
+                    sourceCanvas.width = innerW;
+                    sourceCanvas.height = innerH;
+                    const sCtx = sourceCanvas.getContext('2d');
+                    sCtx.imageSmoothingEnabled = true;
+                    sCtx.imageSmoothingQuality = 'high';
+                    sCtx.drawImage(imageToCrop, 0, 0, innerW, innerH);
+                }
+
+                // 2. Create final canvas with border
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = w;
+                finalCanvas.height = h;
+                const ctx = finalCanvas.getContext('2d');
+
+                // Fill background (border color or white for JPG)
+                if (bw > 0) {
+                    ctx.fillStyle = bc;
+                    ctx.fillRect(0, 0, w, h);
+                } else if (format === 'image/jpeg') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                }
+
+                // Draw image in the center
+                ctx.drawImage(sourceCanvas, bw, bw, innerW, innerH);
+
+                // 3. Compress / Target KB logic
+                let blob = await canvasToBlob(finalCanvas, format, quality);
+
+                if (desiredKB && format !== 'image/png') {
+                    const targetBytes = desiredKB * 1024;
+                    if (blob.size > targetBytes) {
+                        let minQ = 0.05;
+                        let maxQ = quality;
+                        for (let i = 0; i < 7; i++) {
+                            let midQ = (minQ + maxQ) / 2;
+                            let testBlob = await canvasToBlob(finalCanvas, format, midQ);
+                            if (testBlob.size > targetBytes) {
+                                maxQ = midQ;
+                            } else {
+                                minQ = midQ;
+                                blob = testBlob;
+                            }
+                        }
+                    }
+                }
+
+                // 4. Display result
+                const url = URL.createObjectURL(blob);
+                resultPreview.src = url;
+                downloadLink.href = url;
+                
+                const ext = format.split('/')[1] === 'jpeg' ? 'jpg' : format.split('/')[1];
+                downloadLink.download = `EasyResizer_${w}x${h}_HamidDigital.${ext}`;
+                
+                finalStats.textContent = `${w} × ${h} px • ${formatBytes(blob.size)}`;
+                resultCard.classList.remove('hidden');
+                
+                // Scroll smoothly to result
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('ছবি সফলভাবে রিসাইজ হয়েছে!');
+
+            } catch (err) {
+                console.error(err);
+                showToast('ছবি রিসাইজ করতে সমস্যা হয়েছে!', true);
+            } finally {
+                resizeBtn.innerHTML = origBtnHtml;
+                resizeBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
